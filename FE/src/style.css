@@ -1,0 +1,199 @@
+/* Palet: docs/tera-ai-dark-mode-color-system.md. Arah: chat assistant gelap ala ChatGPT. */
+:root {
+  font-family: ui-sans-serif, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  color-scheme: dark;
+
+  --bg-primary: #212121;
+  --bg-secondary: #171717;
+  --bg-tertiary: #2f2f2f;
+  --bg-elevated: #383838;
+  --bg-hover: #2a2a2a;
+  --text-primary: #ececec;
+  --text-secondary: #b4b4b4;
+  --text-muted: #8e8e8e;
+  --text-disabled: #666666;
+  --border-default: #424242;
+  --border-subtle: #303030;
+  --border-strong: #565656;
+  --color-error: #f87171;
+}
+
+/* Token shadcn yang dipakai CopilotKit v2, dipetakan ke palet. */
+.dark {
+  --background: var(--bg-primary);
+  --foreground: var(--text-primary);
+  --card: var(--bg-primary);
+  --card-foreground: var(--text-primary);
+  --popover: var(--bg-elevated);
+  --popover-foreground: var(--text-primary);
+  --primary: var(--text-primary);
+  --primary-foreground: var(--bg-primary);
+  --secondary: var(--bg-tertiary);
+  --secondary-foreground: var(--text-primary);
+  --muted: var(--bg-tertiary);
+  --muted-foreground: var(--text-muted);
+  --accent: var(--bg-hover);
+  --accent-foreground: var(--text-primary);
+  --destructive: var(--color-error);
+  --border: var(--border-default);
+  --input: var(--border-default);
+  --ring: var(--text-muted);
+}
+
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  min-width: 320px;
+  min-height: 100vh;
+  background: var(--bg-primary);
+  color: var(--text-primary);
+}
+button, a, textarea, input { font: inherit; }
+a, button { cursor: pointer; }
+button:disabled { cursor: not-allowed; }
+:focus-visible { outline: 2px solid var(--text-secondary); outline-offset: 2px; }
+
+.workspace { min-height: 100vh; display: grid; grid-template-rows: 52px 1fr; }
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 16px;
+  border-bottom: 1px solid var(--border-subtle);
+  background: var(--bg-primary);
+}
+.wordmark { color: var(--text-primary); text-decoration: none; font-weight: 600; font-size: 14px; }
+.agent {
+  padding: 3px 9px;
+  border-radius: 6px;
+  background: var(--bg-tertiary);
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+/* Tabel markdown: lebar penuh, kolom bergaris, header sejajar isi. */
+/* Streamdown 1.6.11 menaruh data-streamdown="table-wrapper" di <table> juga,
+   jadi CSS CopilotKit (display:flex) ikut kena tabel dan merusak kolom.
+   Selector di bawah lebih spesifik agar display dikembalikan ke table. */
+[data-copilotkit] [data-streamdown="table-wrapper"] { margin-block: 12px; }
+[data-copilotkit] [data-streamdown="table-wrapper"] > div:last-child {
+  overflow-x: auto;
+  border: 1px solid var(--border-default);
+  border-radius: 8px;
+}
+[data-copilotkit] table[data-streamdown="table-wrapper"] {
+  display: table;
+  border-collapse: separate;
+  border-spacing: 0;
+  border: 0;
+  margin: 0;
+  width: 100%;
+  table-layout: auto;
+  font-size: 13px;
+  line-height: 1.55;
+}
+[data-streamdown="table-header"] { background: var(--bg-tertiary); }
+[data-streamdown="table-header-cell"] {
+  padding: 9px 14px;
+  border-bottom: 1px solid var(--border-strong);
+  white-space: nowrap;
+  vertical-align: middle;
+  color: var(--text-primary);
+  font-size: 12px;
+}
+[data-streamdown="table-cell"] {
+  padding: 9px 14px;
+  border-bottom: 1px solid var(--border-subtle);
+  vertical-align: top;
+  overflow-wrap: break-word;
+}
+[data-streamdown="table-cell"] + [data-streamdown="table-cell"] {
+  border-left: 1px solid var(--border-subtle);
+}
+[data-streamdown="table-header-cell"] + [data-streamdown="table-header-cell"] {
+  border-left: 1px solid var(--border-default);
+}
+[data-streamdown="table-body"] { background: transparent; }
+[data-streamdown="table-row"]:nth-child(even) > [data-streamdown="table-cell"] {
+  background: var(--bg-secondary);
+}
+[data-streamdown="table-row"]:last-child > [data-streamdown="table-cell"] {
+  border-bottom: 0;
+}
+[data-streamdown="table-body"] > tr:hover > [data-streamdown="table-cell"] {
+  background: var(--bg-hover);
+}
+
+/* Chart inline di bubble chat. Palet: slot 1-3 kategorikal, tervalidasi di #212121. */
+.chart {
+  margin: 12px 0 4px;
+  padding: 12px;
+  border: 1px solid var(--border-default);
+  border-radius: 10px;
+  background: var(--bg-secondary);
+  color: var(--text-primary);
+  font-size: 12px;
+}
+.chart-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+.chart-title { font-size: 12px; font-weight: 600; color: var(--text-secondary); }
+.chart-actions { display: flex; flex-wrap: wrap; gap: 4px; }
+.chart-btn {
+  padding: 3px 9px;
+  border: 1px solid var(--border-default);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 11px;
+  line-height: 1.6;
+}
+.chart-btn:hover { background: var(--bg-hover); color: var(--text-primary); }
+.chart-btn[aria-pressed="true"] {
+  background: var(--bg-tertiary);
+  border-color: var(--border-strong);
+  color: var(--text-primary);
+}
+.chart-note { margin: 8px 0 0; color: var(--text-muted); font-size: 11px; }
+.chart-pending { margin: 8px 0; color: var(--text-muted); font-size: 12px; }
+.chart-table { max-height: 280px; overflow: auto; }
+.chart-table table { width: 100%; border-collapse: collapse; font-size: 12px; }
+.chart-table th {
+  position: sticky;
+  top: 0;
+  padding: 6px 10px;
+  border-bottom: 1px solid var(--border-strong);
+  background: var(--bg-tertiary);
+  color: var(--text-primary);
+  font-size: 11px;
+  text-align: left;
+  white-space: nowrap;
+}
+.chart-table td {
+  padding: 6px 10px;
+  border-bottom: 1px solid var(--border-subtle);
+  color: var(--text-secondary);
+  vertical-align: top;
+}
+
+.chat { display: flex; justify-content: center; min-height: 0; }
+.chat > * { width: min(100%, 768px); height: calc(100vh - 52px); min-height: 420px; }
+
+@media (max-width: 600px) {
+  .chat > * { width: 100%; height: calc(100dvh - 52px); min-height: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
