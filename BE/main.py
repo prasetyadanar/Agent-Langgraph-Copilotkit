@@ -14,6 +14,7 @@ from langchain_core.runnables import RunnableConfig
 from langchain_core.tools import tool
 from langgraph.prebuilt import ToolRuntime
 from langgraph.types import Command
+from langgraph.channels import UntrackedValue
 from langgraph.checkpoint.memory import InMemorySaver
 from langgraph.graph import END, START, StateGraph
 from langchain.agents.middleware import TodoListMiddleware
@@ -78,9 +79,9 @@ class TeraState(CopilotKitState):
     route: Literal["chat", "sql", "investigation"]
     chart_modes: dict[str, ChartMode] = {}
     long_term_memories: list[str] = []
-    # ag_ui_langgraph men-spread properties FE ke top-level state, bukan nested.
-    # Wajib dideklarasikan agar tidak dibuang saat state di-filter.
     user_id: str | None = None
+
+TeraState.__annotations__["ag-ui"] = Annotated[dict, UntrackedValue]
 
 def _user_id(state: TeraState, config: RunnableConfig) -> str | None:
     """ag_ui_langgraph hanya mengisi configurable.thread_id. Properties FE
@@ -108,8 +109,6 @@ def _last_query_call_id(messages) -> str | None:
 @tool(args_schema=ChartModeArgs)
 def set_chart_mode(mode: ChartMode, runtime: ToolRuntime) -> Command:
     """Kunci mode tampilan untuk hasil tool `query` terakhir."""
-    # Id diambil dari state, bukan argumen model: model cenderung menyalin id
-    # lain (mis. history_url motley) saat diminta mengisi id sendiri.
     call_id = _last_query_call_id(runtime.state["messages"])
     if call_id is None:
         return Command(
@@ -185,7 +184,12 @@ async def classify(state: TeraState, config: RunnableConfig) -> dict:
                 "atau pertanyaan umum yang tidak membutuhkan data sama sekali. "
                 "Pilih 'sql' jika cukup satu atau beberapa "
                 "query langsung. Pilih 'investigation' jika perlu merencanakan beberapa "
-                "pemeriksaan, membandingkan temuan, dan menyusun laporan."
+                "pemeriksaan, membandingkan temuan, dan menyusun laporan.\n\n"
+                "Permintaan tampilan — dashboard, chart, grafik, ringkasan multi-metrik — "
+                "tetap 'sql'. Bentuk keluarannya tidak menentukan rute; yang menentukan "
+                "adalah apakah datanya bisa diambil dengan satu atau beberapa query. "
+                "'investigation' hanya untuk pertanyaan yang menuntut rencana bertahap, "
+                "perbandingan beberapa temuan, atau penelusuran sebab-akibat."
             )
         ),
         HumanMessage(content=question),
@@ -298,6 +302,36 @@ Tampilan hasil:
 - Tulis kesimpulan singkat: total, perbandingan, atau temuan utama.
 - Sebelum memanggil tool `query`, tulis satu kalimat pembuka tentang data yang sedang diambil.
 
+Dashboard (A2UI):
+- Untuk permintaan dashboard, ringkasan multi-metrik, atau tata letak kustom
+  (beberapa kartu, KPI, perbandingan berdampingan), gunakan tool `generate_a2ui`
+  ALIH-ALIH `set_chart_mode`.
+- `generate_a2ui` hanya menyusun tampilan dari data yang SUDAH ada di percakapan.
+  Jalankan `query` dulu, baru panggil `generate_a2ui` setelah datanya kembali.
+- Panggil `generate_a2ui` SEKALI per jawaban, di akhir, setelah semua `query`
+  selesai. Kalau dashboard butuh beberapa potongan data, ambil semuanya dulu
+  lalu susun sekali. Panggilan kedua ke surface yang sama tampil sebagai
+  dashboard kedua, bukan revisi.
+- Untuk mengubah dashboard yang sudah tampil di jawaban sebelumnya, panggil
+  `generate_a2ui` dengan `intent="update"` dan `target_surface_id` dari surface
+  sebelumnya.
+- Jangan pakai keduanya untuk data yang sama: satu hasil query tampil lewat
+  `set_chart_mode`, atau dirangkum ke dashboard lewat `generate_a2ui`.
+- Komponen dashboard yang tersedia: `Metric` (KPI), `Chart` (bar/line/pie),
+  `Card` (judul + subjudul + isi), `Table` (tabel data), `InfoRow` (baris
+  label/nilai), `Row`/`Column` (pakai `gap`), `Text`, `Divider`.
+- KPI strip: satu `Row` berisi beberapa `Metric` dengan `gap` 12.
+- Perbandingan: `Row` berisi dua `Card`, tiap `Card` berisi `Chart`.
+- Rincian per item (region/brand/bulan, lebih dari 3 baris): satu `Table`
+dengan `columns` + `rows`. Jangan menumpuk `Card` per item, dan jangan
+mengulang tabel yang sama di markdown.
+- `InfoRow` hanya untuk 2-3 fakta tunggal, bukan daftar.
+- `Chart` hanya menerima `data` inline `[{label, value}]`; isi dengan angka
+asli dari hasil query, jangan mengarang. Selalu isi `title` dan `type`
+(`bar`/`line`/`pie`) di komponen `Chart` itu sendiri.
+- Untuk daftar panjang (>6 item), pakai `List` dengan template
+`children: {componentId, path}` dan data array di `data`, bukan mengulang
+komponen satu per satu.
 
 Berikan jawaban yang ringkas, relevan, dan berfokus pada kebutuhan pengguna.
 """
@@ -331,7 +365,10 @@ async def sql_node(state: TeraState, config: RunnableConfig):
     result = await sql_agent.ainvoke(
         {
             # "messages": state["messages"],
-            "messages": input_messages
+            "messages": input_messages,
+            # Sub-agent punya state sendiri; `ag-ui` harus diteruskan agar
+            # CopilotKitMiddleware melihat inject_a2ui_tool + a2ui_schema.
+            "ag-ui": state.get("ag-ui", {}),
         },
         config=_cfg(config, messages=True, tools=True)
     )
@@ -344,6 +381,9 @@ async def sql_node(state: TeraState, config: RunnableConfig):
         if isinstance(message, AIMessage):
             print("Tool calls:", message.tool_calls)
 
+    # Sub-agent menerima seluruh history sebagai input, jadi result["messages"]
+    # adalah input + pesan baru. Kembalikan hanya pesan baru agar reducer
+    # graph tidak menggandakan history tiap turn.
     return {
         "messages": result["messages"][len(input_messages):],
         "chart_modes": {**state.get("chart_modes", {}), **result.get("chart_modes", {})},
@@ -371,6 +411,12 @@ Kamu adalah **Tera Deep Analyst**, AI Agent yang bertugas membantu pengguna meny
 - Sertakan bukti atau informasi pendukung untuk temuan penting.
 - Jangan menyatakan tugas telah selesai sebelum benar-benar diselesaikan.
 
+**Dashboard (A2UI):**
+- Kalau ternyata permintaan cukup dijawab dengan satu atau beberapa query dan
+  tampilannya berupa dashboard atau chart, kerjakan langsung — tidak perlu
+  rencana bertahap. Ambil datanya, lalu susun dashboard dengan `generate_a2ui`
+  sekali di akhir. Panduan komponennya ada di agent permintaan data.
+
 **Tujuan Utama:**
 
 Membantu pengguna menyelesaikan permasalahan analitis yang kompleks melalui penalaran terstruktur, penggunaan data yang dapat dipercaya, dan penyampaian hasil yang jelas serta dapat ditindaklanjuti.
@@ -397,7 +443,8 @@ async def analyst_node(state: TeraState, config: RunnableConfig):
     result = await analysist_agent.ainvoke(
         {
             # "messages": state["messages"],
-            "messages": input_messages
+            "messages": input_messages,
+            "ag-ui": state.get("ag-ui", {}),
         },
         config=_cfg(config, messages=True, tools=True),
     )

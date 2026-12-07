@@ -55,7 +55,24 @@ a, button { cursor: pointer; }
 button:disabled { cursor: not-allowed; }
 :focus-visible { outline: 2px solid var(--text-secondary); outline-offset: 2px; }
 
-.workspace { min-height: 100vh; display: grid; grid-template-rows: 52px 1fr; }
+/* .workspace { min-height: 100vh; display: grid; grid-template-rows: 52px 1fr; } */
+
+.workspace {
+  width: 100%;
+  height: 100dvh;
+  display: grid;
+  grid-template-rows: 52px minmax(0, 1fr);
+  overflow: hidden;
+}
+
+/* .topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 16px;
+  border-bottom: 1px solid var(--border-subtle);
+  background: var(--bg-primary);
+} */
 .topbar {
   display: flex;
   align-items: center;
@@ -63,7 +80,9 @@ button:disabled { cursor: not-allowed; }
   padding: 0 16px;
   border-bottom: 1px solid var(--border-subtle);
   background: var(--bg-primary);
+  z-index: 10;
 }
+
 .wordmark { color: var(--text-primary); text-decoration: none; font-weight: 600; font-size: 14px; }
 .agent {
   padding: 3px 9px;
@@ -126,6 +145,48 @@ button:disabled { cursor: not-allowed; }
   background: var(--bg-hover);
 }
 
+/* Hilangkan focus border pada textarea */
+[data-testid="copilot-chat-textarea"],
+[data-testid="copilot-chat-textarea"]:focus,
+[data-testid="copilot-chat-textarea"]:focus-visible {
+  outline: none !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+
+/* Hilangkan focus ring pada wrapper internal */
+[data-testid="copilot-chat-input"] textarea:focus {
+  outline: none !important;
+  box-shadow: none !important;
+}
+
+/* Border hanya pada composer ketika aktif */
+[data-testid="copilot-chat-input"] {
+  border: 1px solid var(--border-default);
+}
+
+[data-testid="copilot-chat-input"]:focus-within {
+  border-color: var(--border-default);
+  box-shadow: none !important;
+}
+
+/* [data-copilotkit="true"] {
+  transform: none !important;
+  transition: none !important;
+} */
+
+[data-testid="copilot-input-overlay"] > [data-copilotkit="true"] {
+  transform: none !important;
+  transition: none !important;
+  /* position: fixed !important; */
+  bottom: 0 !important;
+  left: 0 !important;
+  right: 0 !important;
+  width: 100% !important;
+  z-index: 100 !important;
+  background: transparent !important;
+}
+
 /* Chart inline di bubble chat. Palet: slot 1-3 kategorikal, tervalidasi di #212121. */
 .chart {
   margin: 12px 0 4px;
@@ -183,8 +244,223 @@ button:disabled { cursor: not-allowed; }
   vertical-align: top;
 }
 
-.chat { display: flex; justify-content: center; min-height: 0; }
-.chat > * { width: min(100%, 768px); height: calc(100vh - 52px); min-height: 420px; }
+/* .chat { display: flex; justify-content: center; min-height: 0; }
+.chat > * { width: min(100%, 768px); height: calc(100vh - 52px); min-height: 420px; } */
+
+.chat {
+  display: flex;
+  justify-content: center;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.chat > * {
+  width: min(100%, 768px);
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* ---- A2UI surface (dashboard dari agent) ---- */
+/* Satu surface = satu dashboard, jadi bungkus semuanya dalam satu kartu.
+   Tanpa ini tiap chart tampil sebagai kartu terpisah dan terbaca sebagai
+   kumpulan chart, bukan satu dashboard.
+   Catatan: paket memberi `display: contents` ke elemen ini; diganti `block`
+   supaya border dan padding-nya benar-benar tampil. */
+.a2ui-surface {
+  --a2ui-color-surface: var(--bg-secondary);
+  --a2ui-color-border: var(--border-default);
+  --a2ui-color-muted: var(--text-muted);
+  --a2ui-color-error: var(--color-error);
+  --a2ui-primary-color: #3987e5;
+  display: block !important;
+  width: 100%;
+  padding: 20px;
+  border: 1px solid var(--border-default);
+  border-radius: 14px;
+  background: var(--bg-secondary);
+  color: var(--text-primary);
+  font-size: 13px;
+}
+
+/* Panel di dalam dashboard: bingkai luar sudah jadi wadahnya, jadi panel
+   dibiarkan polos. Border kedua di tiap chart justru bikin kesan "banyak
+   kartu", bukan satu dashboard. */
+.a2ui-surface .a2ui-card,
+.a2ui-surface .a2ui-metric {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+}
+/* Metric tetap perlu kotak tipis supaya terbaca sebagai tile KPI. */
+.a2ui-surface .a2ui-row > .a2ui-cell > .a2ui-metric {
+  padding: 14px 16px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 10px;
+  background: var(--bg-primary);
+}
+
+.a2ui-row { display: flex; flex-wrap: wrap; width: 100%; }
+.a2ui-row > .a2ui-cell { flex: 1 1 0; min-width: 0; }
+.a2ui-column { display: flex; flex-direction: column; width: 100%; }
+
+/* List horizontal bawaan paket: overflow-x auto tanpa gap, jadi kartu
+   terpotong dan harus di-scroll. Ubah jadi grid yang membungkus.
+   ponytail: menimpa inline style paket lewat atribut; ganti dengan komponen
+   List sendiri kalau perlu kontrol lebih. */
+.a2ui-surface [style*="overflow-x:auto"] {
+  flex-wrap: wrap !important;
+  align-items: stretch !important;
+  gap: 12px !important;
+  overflow: visible !important;
+}
+.a2ui-surface [style*="overflow-x:auto"] > * {
+  flex: 1 1 200px;
+  min-width: 0;
+}
+/* Judul 1 baris vs 2 baris bikin isi kartu tidak sejajar. Sisakan 2 baris. */
+.a2ui-surface [style*="overflow-x:auto"] .a2ui-card-title {
+  min-height: 2.6em;
+  line-height: 1.3;
+}
+
+.a2ui-card {
+  height: 100%;
+  padding: 16px;
+  border: 1px solid var(--border-default);
+  border-radius: 12px;
+  background: var(--bg-secondary);
+}
+/* Card di dalam Card: border dan padding bersarang bikin kotak dalam kotak.
+   Kartu luar sudah jadi wadahnya, jadi yang dalam dibuat rata. */
+.a2ui-card .a2ui-card {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+}
+.a2ui-card-head { margin-bottom: 12px; }
+.a2ui-card-title { margin: 0; font-size: 14px; font-weight: 600; }
+.a2ui-card-subtitle {
+  margin: 4px 0 0;
+  color: var(--text-muted);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.a2ui-metric {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 16px;
+  border: 1px solid var(--border-default);
+  border-radius: 12px;
+  background: var(--bg-secondary);
+}
+
+/* Metric di dalam Card: kartunya sudah punya border, jadi metric cukup jadi
+   angka besar tanpa kotak sendiri. Tanpa ini hasilnya kotak di dalam kotak. */
+.a2ui-card .a2ui-metric {
+  padding: 0 0 12px;
+  border: 0;
+  border-bottom: 1px solid var(--border-subtle);
+  border-radius: 0;
+  background: none;
+}
+.a2ui-metric-label {
+  color: var(--text-muted);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.a2ui-metric-value-row { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+.a2ui-metric-value {
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+.a2ui-trend { font-size: 12px; font-weight: 500; }
+.a2ui-trend-up { color: #4ade80; }
+.a2ui-trend-down { color: var(--color-error); }
+.a2ui-trend-neutral { color: var(--text-muted); }
+
+.a2ui-info-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--border-subtle);
+}
+.a2ui-info-row:first-of-type { padding-top: 0; }
+.a2ui-info-row:last-of-type { padding-bottom: 0; border-bottom: 0; }
+.a2ui-info-label { color: var(--text-secondary); font-size: 13px; min-width: 0; }
+.a2ui-info-value {
+  color: var(--text-primary);
+  font-size: 13px;
+  font-weight: 600;
+  text-align: right;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.a2ui-chart-body { height: 220px; }
+.a2ui-chart-empty { margin: 0; padding: 32px 0; text-align: center; color: var(--text-muted); }
+
+/* Tabel: header sticky, angka rata kanan supaya mudah dibandingkan. */
+.a2ui-table-wrap { overflow-x: auto; margin: 0 -4px; }
+.a2ui-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.a2ui-table th {
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--border-strong);
+  color: var(--text-muted);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  text-align: left;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.a2ui-table td {
+  padding: 9px 10px;
+  border-bottom: 1px solid var(--border-subtle);
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+.a2ui-table tbody tr:last-child td { border-bottom: 0; }
+.a2ui-table tbody tr:hover td { background: var(--bg-hover); }
+.a2ui-table th:first-child,
+.a2ui-table td:first-child { padding-left: 0; color: var(--text-primary); }
+.a2ui-table th:not(:first-child),
+.a2ui-table td:not(:first-child) { text-align: right; }
+.a2ui-table th:last-child,
+.a2ui-table td:last-child { padding-right: 0; }
+
+.a2ui-h1, .a2ui-h2, .a2ui-h3, .a2ui-h4, .a2ui-h5 { margin: 0; line-height: 1.3; }
+.a2ui-h1 { font-size: 20px; font-weight: 700; }
+.a2ui-h2 { font-size: 17px; font-weight: 600; }
+.a2ui-h3 { font-size: 15px; font-weight: 600; }
+.a2ui-h4, .a2ui-h5 { font-size: 14px; font-weight: 600; }
+.a2ui-body { line-height: 1.55; }
+.a2ui-caption { display: block; color: var(--text-muted); font-size: 12px; line-height: 1.5; }
+.a2ui-divider {
+  height: 0;
+  margin: 4px 0;
+  border: 0;
+  border-top: 1px solid var(--border-subtle);
+}
+
+@media (max-width: 600px) {
+  .a2ui-row > .a2ui-cell { flex: 1 1 140px; }
+}
 
 @media (max-width: 600px) {
   .chat > * { width: 100%; height: calc(100dvh - 52px); min-height: 0; }

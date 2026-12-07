@@ -1,0 +1,227 @@
+[
+  {
+    "version": "v0.9",
+    "createSurface": {
+      "surfaceId": "regional-unit-sales",
+      "catalogId": "copilotkit://tera-dashboard"
+    }
+  },
+  {
+    "version": "v0.9",
+    "updateComponents": {
+      "surfaceId": "regional-unit-sales",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "title",
+            "subtitle",
+            "kpi-row",
+            "chart-card",
+            "region-table"
+          ]
+        },
+        {
+          "id": "title",
+          "component": "Text",
+          "text": "Penjualan Unit per Region",
+          "variant": "h2"
+        },
+        {
+          "id": "subtitle",
+          "component": "Text",
+          "text": "8 region · 1.000 order · semua status order",
+          "variant": "caption"
+        },
+        {
+          "id": "kpi-row",
+          "component": "Row",
+          "justify": "spaceBetween",
+          "children": [
+            "kpi-units",
+            "kpi-revenue",
+            "kpi-orders",
+            "kpi-avg"
+          ]
+        },
+        {
+          "id": "kpi-units",
+          "component": "Metric",
+          "label": "Total Unit",
+          "value": "3.036"
+        },
+        {
+          "id": "kpi-revenue",
+          "component": "Metric",
+          "label": "Total Revenue",
+          "value": "$769.372"
+        },
+        {
+          "id": "kpi-orders",
+          "component": "Metric",
+          "label": "Jumlah Order",
+          "value": "1.000"
+        },
+        {
+          "id": "kpi-avg",
+          "component": "Metric",
+          "label": "Unit / Order",
+          "value": "3,0"
+        },
+        {
+          "id": "chart-card",
+          "component": "Card",
+          "child": "chart-col"
+        },
+        {
+          "id": "chart-col",
+          "component": "Column",
+          "children": [
+            "chart-head",
+            "chart"
+          ]
+        },
+        {
+          "id": "chart-head",
+          "component": "Text",
+          "text": "Unit Terjual per Region",
+          "variant": "h3"
+        },
+        {
+          "id": "chart",
+          "component": "Chart",
+          "type": "bar",
+          "data": [
+            {
+              "label": "Western Europe",
+              "value": 456
+            },
+            {
+              "label": "Middle East",
+              "value": 415
+            },
+            {
+              "label": "South Asia",
+              "value": 407
+            },
+            {
+              "label": "Oceania",
+              "value": 400
+            },
+            {
+              "label": "Northern Europe",
+              "value": 399
+            },
+            {
+              "label": "North America",
+              "value": 344
+            },
+            {
+              "label": "Southeast Asia",
+              "value": 320
+            },
+            {
+              "label": "East Asia",
+              "value": 295
+            }
+          ]
+        },
+        {
+          "id": "region-table",
+          "component": "Table",
+          "title": "Detail per Region",
+          "subtitle": "Revenue, order, dan unit per order",
+          "columns": [
+            {
+              "key": "region_name",
+              "label": "Region"
+            },
+            {
+              "key": "units",
+              "label": "Unit"
+            },
+            {
+              "key": "revenue",
+              "label": "Revenue"
+            },
+            {
+              "key": "orders",
+              "label": "Order"
+            },
+            {
+              "key": "avg_per_order",
+              "label": "Unit / Order"
+            }
+          ],
+          "rows": [
+            {
+              "region_name": "Western Europe",
+              "units": "456 unit",
+              "revenue": "$106.008",
+              "orders": "149",
+              "avg_per_order": "3,1"
+            },
+            {
+              "region_name": "Middle East",
+              "units": "415 unit",
+              "revenue": "$108.686",
+              "orders": "136",
+              "avg_per_order": "3,1"
+            },
+            {
+              "region_name": "South Asia",
+              "units": "407 unit",
+              "revenue": "$92.293",
+              "orders": "131",
+              "avg_per_order": "3,1"
+            },
+            {
+              "region_name": "Oceania",
+              "units": "400 unit",
+              "revenue": "$100.303",
+              "orders": "126",
+              "avg_per_order": "3,2"
+            },
+            {
+              "region_name": "Northern Europe",
+              "units": "399 unit",
+              "revenue": "$101.001",
+              "orders": "129",
+              "avg_per_order": "3,1"
+            },
+            {
+              "region_name": "North America",
+              "units": "344 unit",
+              "revenue": "$95.993",
+              "orders": "119",
+              "avg_per_order": "2,9"
+            },
+            {
+              "region_name": "Southeast Asia",
+              "units": "320 unit",
+              "revenue": "$90.151",
+              "orders": "109",
+              "avg_per_order": "2,9"
+            },
+            {
+              "region_name": "East Asia",
+              "units": "295 unit",
+              "revenue": "$74.938",
+              "orders": "101",
+              "avg_per_order": "2,9"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "version": "v0.9",
+    "updateDataModel": {
+      "surfaceId": "regional-unit-sales",
+      "path": "/",
+      "value": {}
+    }
+  }
+]

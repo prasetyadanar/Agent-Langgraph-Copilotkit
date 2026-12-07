@@ -8,6 +8,9 @@ const runtime = new CopilotRuntime({
     python_agent: new HttpAgent({ url: "http://localhost:8002/" }),
   },
   runner: new InMemoryAgentRunner(),
+  // A2UI: middleware menggambar surface dari operasi yang dikirim agent, dan
+  // injectA2UITool membuat CopilotKitMiddleware (Python) menyuntik `generate_a2ui`.
+  a2ui: { injectA2UITool: true },
 });
 const app = express();
 
@@ -19,3 +22,4 @@ app.use(
   }),
 );
 app.listen(3000, () => console.log("CopilotKit Runtime listening on http://localhost:3000"));
+
